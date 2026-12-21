@@ -20,6 +20,16 @@ export const PLAN = {
     { day: DATES.friday, text: 'Train from London Paddington to Reading in the morning. Ride about 108 km west through Aldermaston, Hungerford, Marlborough and Royal Wootton Bassett, and camp at Kington Langley, just north of Chippenham.' },
     { day: DATES.saturday, text: 'Ride about 101 km past the north of Bristol, over the Severn Bridge into Wales, and through Newport to Caerphilly, then about 7 km more to camp at Garth Glamping in Gwaelod-y-Garth.' },
     { day: DATES.sunday, text: 'Ride about 7 km from the campsite up Caerphilly Mountain and find a spot on the Côte de Caerffili, the last climb of Stage 3 before the finish in Cardiff.' },
+    {
+      day: 'Getting home: to be decided',
+      text: 'Trains from Cardiff and Newport will be packed after the stage, and the bike spaces will go fast. The options:',
+      options: [
+        'Ride on to Bristol Parkway or Severn Tunnel Junction and catch a train there. Bristol is about 65 km back over the Severn Bridge, Severn Tunnel Junction about 40 km. Book bike spaces as soon as tickets go on sale, usually about 12 weeks ahead.',
+        'Stay on Sunday night and take the train home on Monday, when it should be quieter, with bike spaces booked.',
+        'Hire a one-way van from Cardiff for the bikes and the bags.',
+        'Have someone drive out with a car and bike rack to meet us.',
+      ],
+    },
   ],
 };
 

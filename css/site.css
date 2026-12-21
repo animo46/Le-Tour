@@ -175,6 +175,8 @@ body { overflow: hidden; overscroll-behavior: none; }
 .days { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
 .days li { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
 .days h3 { margin-bottom: 4px; }
+.days .options { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0 0 0 20px; list-style: square; }
+.days .options li { padding: 0; border: 0; }
 
 .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 

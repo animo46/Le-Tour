@@ -252,9 +252,14 @@ function fillSheet({ kicker, name, facts, body, links, days, colour }) {
   for (const p of body || []) out.append(el('p', '', p));
   if (days?.length) {
     const ul = el('ul', 'days');
-    for (const { day, text } of days) {
+    for (const { day, text, options } of days) {
       const li = el('li');
       li.append(el('h3', '', day), el('p', '', text));
+      if (options?.length) {
+        const ol = el('ul', 'options');
+        for (const option of options) ol.append(el('li', '', option));
+        li.append(ol);
+      }
       ul.append(li);
     }
     out.append(ul);

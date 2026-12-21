@@ -18,7 +18,7 @@ Then open http://localhost:8000. ES modules don't load over `file://`.
 ## Structure
 
 ```
-index.html            The page: header, legend, map, and the sheet that shows what was tapped
+index.html            The page: header, map, and the sheet that shows what was tapped
 css/base.css          Design tokens and shared components, copied from Triv-ia
 css/site.css          This page's layout, map colours and the sheet
 js/app.js             Draws the map, pans and zooms it, and fills the sheet

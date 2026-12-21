@@ -52,6 +52,27 @@ body { overflow: hidden; overscroll-behavior: none; }
 .trip-head h1 { font-size: 1.75rem; }
 .tagline { font-size: 0.9375rem; font-weight: 700; color: var(--muted); line-height: 1.3; }
 .plan-btn { flex: none; min-height: 44px; padding: 0 16px; }
+.trip-head { align-items: flex-start; }
+.plan-btn { margin-top: 4px; }
+
+/* Stage 2 or Stage 3: two joined buttons under the tagline */
+.switch { display: inline-flex; margin-top: 10px; border: 2px solid var(--ink); }
+.switch-btn {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--bg);
+  text-decoration: none;
+}
+.switch-btn + .switch-btn { border-left: 2px solid var(--ink); }
+.switch-btn[aria-current="page"] { color: #000; background: var(--yellow); }
+@media (hover: hover) { .switch-btn:not([aria-current]):hover { color: #000; background: var(--green); } }
 
 /* ---------- Map ---------- */
 .map-wrap {

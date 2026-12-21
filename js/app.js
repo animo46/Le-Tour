@@ -1,10 +1,16 @@
 // The trip map: southern England and Wales with the Stage 3 route, the bike route, the train and three places.
 // Tap a place or a line to read about it in the sheet (the plan shows when the page opens). The map pans with one finger or the
 // mouse, zooms with two fingers, the mouse wheel or the + − buttons. A link to #campsite (or any id in
-// trip.js, or #plan) opens with that part shown.
+// js/trips/, or #plan) opens with that part shown. ?stage=2 shows the Stage 2 trip instead of Stage 3.
 
 import { MAP } from './map-data.js';
-import { PLAN, ROUTES, PLACES } from './trip.js';
+import { TRIP as STAGE_2 } from './trips/stage-2.js';
+import { TRIP as STAGE_3 } from './trips/stage-3.js';
+
+// Two versions of the trip, one for each stage: ?stage=2 picks Stage 2, anything else Stage 3
+const TRIPS = [STAGE_2, STAGE_3];
+const TRIP = TRIPS.find(t => String(t.stage) === new URLSearchParams(location.search).get('stage')) || STAGE_3;
+const { plan: PLAN, routes: ROUTES, places: PLACES } = TRIP;
 
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -87,18 +93,16 @@ for (const route of [...ROUTES].sort((a, b) => ['stage', 'train', 'bike'].indexO
 }
 
 const crowded = []; // { node, near: [dx, dy] in map units to the place it would cover }
-const LABEL_SIDE = { reading: 'below', campsite: 'below', caerphilly: 'above', garth: 'left' };
-const LABEL_TEXT = { reading: 'Reading', campsite: 'Friday camp', caerphilly: 'Caerphilly', garth: 'Saturday camp' };
 for (const place of PLACES) {
   const [x, y] = project(place.at);
   const g = svgEl('g', { class: `marker ${place.kind}`, role: 'button', tabindex: 0, 'aria-label': place.name }, markerLayer);
   svgEl('rect', { class: 'ring', x: -17, y: -17, width: 34, height: 34, 'stroke-width': 4 }, g);
   svgEl('rect', { class: 'box', x: -12, y: -12, width: 24, height: 24, 'stroke-width': 3 }, g);
   svgEl('text', { class: 'symbol', 'font-size': place.symbol === '△' ? 13 : 14, y: place.symbol === '△' ? -1 : 0 }, g).textContent = place.symbol;
-  const side = LABEL_SIDE[place.id];
+  const side = place.labelSide || 'below';
   const pos = { right: [18, 0, 'start'], left: [-18, 0, 'end'], below: [0, 26, 'middle'], above: [0, -26, 'middle'] }[side];
   svgEl('text', { class: 'marker-label', x: pos[0], y: pos[1], 'text-anchor': pos[2], 'dominant-baseline': 'central', 'font-size': 14, 'stroke-width': 4 }, g)
-    .textContent = LABEL_TEXT[place.id];
+    .textContent = place.label || place.name;
   sized.push([g, 'transform', k => `translate(${x} ${y}) scale(${k})`]);
   g.addEventListener('click', () => tapped(place.id));
   g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(place.id); } });
@@ -114,7 +118,9 @@ for (const place of PLACES) {
 /* ---------- The view: a viewBox, centre and width in map units ---------- */
 
 const ALL = (() => {
-  const b = boxOf([...items.values()].flatMap(({ box }) => [[box.x0, box.y0], [box.x1, box.y1]]));
+  // Everything, less any line the trip leaves out of the first view (Stage 2's long train from London)
+  const skip = new Set(TRIP.fitWithout || []);
+  const b = boxOf([...items].filter(([id]) => !skip.has(id)).flatMap(([, { box }]) => [[box.x0, box.y0], [box.x1, box.y1]]));
   const m = (b.x1 - b.x0) * 0.07; // room for the labels at the ends: more on the right, for "Paddington"
   return { x0: b.x0 - m, y0: b.y0 - m, x1: b.x1 + m * 3.4, y1: b.y1 + m };
 })();
@@ -130,7 +136,7 @@ function render() {
     const value = typeof n === 'function' ? n(k) : Array.isArray(n) ? n.map(v => v * k).join(' ') : n * k;
     node.setAttribute(attr, value);
   }
-  // Zoomed out, the Saturday campsite sits on top of Caerphilly: show it once there's room for both
+  // Zoomed out, a place marked `near` another would sit on top of it: show it once there's room for both
   for (const { node, near } of crowded) node.style.display = Math.hypot(near[0], near[1]) / k < 40 && selected !== node.dataset.id ? 'none' : '';
 }
 
@@ -311,6 +317,17 @@ function showPlan() {
 $('sheet-close').addEventListener('click', showPlan);
 $('plan-btn').addEventListener('click', showPlan);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') showPlan(); });
+
+/* ---------- The switch between the two trips ---------- */
+
+$('tagline').textContent = TRIP.tagline;
+document.title = `Le Tour 2027: Stage ${TRIP.stage}`;
+for (const trip of TRIPS) {
+  const a = el('a', 'switch-btn', `Stage ${trip.stage}`);
+  a.href = `?stage=${trip.stage}`;
+  if (trip === TRIP) a.setAttribute('aria-current', 'page');
+  $('switch').append(a);
+}
 
 /* ---------- Start ---------- */
 

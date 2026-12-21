@@ -18,8 +18,8 @@ export const PLAN = {
   ],
   days: [
     { day: DATES.friday, text: 'Train from London Paddington to Reading in the morning. Ride about 108 km west through Aldermaston, Hungerford, Marlborough and Royal Wootton Bassett, and camp at Kington Langley, just north of Chippenham.' },
-    { day: DATES.saturday, text: 'Ride about 101 km past the north of Bristol, over the Severn Bridge into Wales, and through Newport to Caerphilly. Stay the night in Caerphilly.' },
-    { day: DATES.sunday, text: 'Ride up Caerphilly Mountain and find a spot on the Côte de Caerffili, the last climb of Stage 3 before the finish in Cardiff.' },
+    { day: DATES.saturday, text: 'Ride about 101 km past the north of Bristol, over the Severn Bridge into Wales, and through Newport to Caerphilly, then about 7 km more to camp at Garth Glamping in Gwaelod-y-Garth.' },
+    { day: DATES.sunday, text: 'Ride about 7 km from the campsite up Caerphilly Mountain and find a spot on the Côte de Caerffili, the last climb of Stage 3 before the finish in Cardiff.' },
   ],
 };
 
@@ -88,15 +88,20 @@ export const ROUTES = [
     name: 'Bikepacking route',
     kicker: 'Friday 2 and Saturday 3 July 2027',
     legend: 'Bike route',
-    facts: [['Distance', '203.5 km, plus about 6 km to and from the campsite'], ['Day 1', 'About 108 km'], ['Day 2', 'About 101 km']],
+    facts: [['Distance', '203.5 km, plus about 13 km to and from the campsites'], ['Day 1', 'About 108 km'], ['Day 2', 'About 108 km']],
     body: [
       'Day 1: Reading, Burghfield, Aldermaston, Kintbury, Hungerford, Ramsbury, Marlborough, Broad Hinton, Royal Wootton Bassett and Great Somerford, then off the route for about 3 km to the campsite at Kington Langley, just north of Chippenham.',
-      'Day 2: back onto the route at Stanton St Quintin, then Grittleton, Pucklechurch, Frampton Cotterell, Olveston and Aust, over the Severn Bridge, and on through Caldicot, Magor, Newport, Bassaleg and Machen to Caerphilly.',
+      'Day 2: back onto the route at Stanton St Quintin, then Grittleton, Pucklechurch, Frampton Cotterell, Olveston and Aust, over the Severn Bridge, and on through Caldicot, Magor, Newport, Bassaleg and Machen to Caerphilly, then about 7 km through Nantgarw and Taff\'s Well to the campsite at Gwaelod-y-Garth.',
     ],
     links: [['The route on Strava', 'https://www.strava.com/routes/3570110003863141248']],
     points: BIKE_ROUTE,
     // From the route at Stanton St Quintin down to the campsite at Kington Langley (about 3 km, roughly drawn)
-    spur: [[51.51721, -2.11409], [51.5050, -2.1130], [51.49073, -2.11086]],
+    // Off the route to each night's campsite (roughly drawn): from Stanton St Quintin down to Kington Langley,
+    // and from Caerphilly through Nantgarw and Taff's Well to Gwaelod-y-Garth
+    spurs: [
+      [[51.51721, -2.11409], [51.5050, -2.1130], [51.49073, -2.11086]],
+      [[51.57579, -3.21802], [51.5735, -3.2400], [51.5700, -3.2600], [51.5640, -3.2700], [51.5590, -3.2715], [51.55507, -3.27496]],
+    ],
   },
   {
     id: 'train',
@@ -168,9 +173,24 @@ export const PLACES = [
     kicker: `Destination: ${DATES.saturday}`,
     at: [51.5763, -3.2205],
     body: [
-      'End of the ride on Saturday, and the place to stay on Saturday night. Caerphilly Castle is the second-largest castle in Britain.',
-      'On Sunday, ride about 3 km up Caerphilly Mountain to watch the race on the Côte de Caerffili. It is the last climb of the stage, so the riders will be racing hard for the finish in Cardiff. Roads close well before the race comes through, so go up early.',
+      'End of the route on Saturday. Caerphilly Castle is the second-largest castle in Britain. The campsite for Saturday night is about 7 km on, at Gwaelod-y-Garth.',
+      'On Sunday, ride up Caerphilly Mountain to watch the race on the Côte de Caerffili. It is the last climb of the stage, so the riders will be racing hard for the finish in Cardiff. Roads close well before the race comes through, so go up early.',
     ],
     links: [['Caerphilly and the Tour', 'https://www.visitcaerphilly.com/en/caerphilly-welcomes-2027-tour-de-france/']],
+  },
+  {
+    id: 'garth',
+    kind: 'camp',
+    symbol: '△',
+    name: 'Garth Glamping, Gwaelod-y-Garth',
+    kicker: `Camp: ${DATES.saturday}`,
+    at: [51.55507, -3.27496],
+    near: 'caerphilly', // hidden on the map until zoomed in far enough to show both
+    facts: [['From Caerphilly', 'About 7 km, through Nantgarw and Taff\'s Well'], ['To the climb', 'About 7 km to the top of Caerphilly Mountain'], ['Address', 'Ynysgau Farm, Main Road, Gwaelod-y-Garth, Cardiff CF15 9HJ']],
+    body: [
+      'A farm campsite by the River Taff, across the valley from Castell Coch, about 3 miles from Caerphilly. Taff\'s Well station is just over a mile away.',
+      'Grass tent pitches for up to 8 people, a shower block, a communal kitchen with a barbecue, a drying room and fire pits. Bell tents too, for anyone who\'d rather not carry one. It has no 2027 dates on Pitchup yet, so book as soon as they open.',
+    ],
+    links: [['Book on Pitchup', 'https://www.pitchup.com/campsites/Wales/South-Wales/Glamorgan/Cardiff/garth-glamping/']],
   },
 ];

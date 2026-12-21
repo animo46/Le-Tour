@@ -161,7 +161,7 @@ body { overflow: hidden; overscroll-behavior: none; }
   overscroll-behavior: contain;
   padding: 10px max(var(--gutter), env(safe-area-inset-right)) var(--page-end) max(var(--gutter), env(safe-area-inset-left));
 }
-.sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-right: -10px; }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-right: -10px; }
 .sheet-kicker { font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .sheet h2 { margin-bottom: 14px; }
 .sheet-body { display: flex; flex-direction: column; gap: 12px; max-width: 62ch; }

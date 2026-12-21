@@ -23,6 +23,7 @@ css/base.css          Design tokens and shared components, copied from Triv-ia
 css/site.css          This page's layout, map colours and the sheet
 js/app.js             Draws the map, pans and zooms it, and fills the sheet
 js/trip.js            The trip: the three lines (stage, bike, train) and the three places, with their text
+js/bike-route.js      The bike route's points (generated from the Strava GPX by tools/gpx-to-route.mjs)
 js/map-data.js        The map of southern England and Wales (generated, don't edit by hand)
 tools/build-map.mjs   Cuts js/map-data.js from Triv-ia's UK map: npm run build-map, with the quiz repo
                       checked out next to this one
@@ -36,9 +37,10 @@ Everything on the map is in `js/trip.js`. Points are `[latitude, longitude]`, an
 through its points in order. Each part has a `kicker` (the small line above the title), `facts`
 (a two-column table), `body` (paragraphs) and `links`.
 
-The bike route is a sketch through the towns on the way. To use the exact route, export the GPX from
-Strava and replace the `points` of the `bike` route with the GPX track points (every tenth point or so
-is plenty at this scale).
+The bike route comes from the Strava route's GPX export. To update it, export the GPX again and run
+`node tools/gpx-to-route.mjs path/to/route.gpx`, which writes the thinned-out points to `js/bike-route.js`
+(coordinates only: keep the GPX itself out of the repo, as it carries the athlete's name). The short `spur`
+on the bike route is the detour to the campsite, drawn by hand.
 
 A link to `#campsite`, `#caerphilly`, `#reading`, `#stage`, `#bike`, `#train` or `#plan` opens the page with
 that part shown.

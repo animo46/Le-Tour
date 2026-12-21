@@ -1,6 +1,8 @@
 // The trip: what's drawn on the map and what each part says when tapped.
 // Points are [latitude, longitude]. Lines are drawn through every point in order.
 
+import { BIKE_ROUTE } from './bike-route.js';
+
 export const DATES = {
   friday: 'Friday 2 July 2027',
   saturday: 'Saturday 3 July 2027',
@@ -15,8 +17,8 @@ export const PLAN = {
     'Three days, two nights, one stage of the Tour de France.',
   ],
   days: [
-    { day: DATES.friday, text: 'Train from London Paddington to Reading in the morning. Ride about 96 km west along the Kennet valley, through Newbury, Hungerford, Marlborough and Calne, and camp at Lacock, just south of Chippenham.' },
-    { day: DATES.saturday, text: 'Ride about 107 km through Bath and Bristol, over the Severn Bridge into Wales, through Chepstow and Newport to Caerphilly. Stay the night in Caerphilly.' },
+    { day: DATES.friday, text: 'Train from London Paddington to Reading in the morning. Ride about 108 km west through Aldermaston, Hungerford, Marlborough and Royal Wootton Bassett, and camp at Kington Langley, just north of Chippenham.' },
+    { day: DATES.saturday, text: 'Ride about 101 km past the north of Bristol, over the Severn Bridge into Wales, and through Newport to Caerphilly. Stay the night in Caerphilly.' },
     { day: DATES.sunday, text: 'Ride up Caerphilly Mountain and find a spot on the Côte de Caerffili, the last climb of Stage 3 before the finish in Cardiff.' },
   ],
 };
@@ -84,59 +86,17 @@ export const ROUTES = [
     id: 'bike',
     kind: 'bike',
     name: 'Bikepacking route',
-    kicker: `${DATES.friday} to ${DATES.saturday}`,
+    kicker: 'Friday 2 and Saturday 3 July 2027',
     legend: 'Bike route',
-    facts: [['Distance', '203.5 km'], ['Day 1', 'About 96 km'], ['Day 2', 'About 107 km']],
+    facts: [['Distance', '203.5 km, plus about 6 km to and from the campsite'], ['Day 1', 'About 108 km'], ['Day 2', 'About 101 km']],
     body: [
-      'Day 1: Reading, the Kennet valley, Newbury, Hungerford, Marlborough, Avebury, Calne and Chippenham, to the campsite at Lacock.',
-      'Day 2: Corsham, Box, Bath, the Bristol and Bath Railway Path, the Severn Bridge cycle path, Chepstow, Newport and Machen, to Caerphilly.',
-      'The line on the map is a sketch of the route through those towns. The real turn-by-turn route is on Strava.',
+      'Day 1: Reading, Burghfield, Aldermaston, Kintbury, Hungerford, Ramsbury, Marlborough, Broad Hinton, Royal Wootton Bassett and Great Somerford, then off the route for about 3 km to the campsite at Kington Langley, just north of Chippenham.',
+      'Day 2: back onto the route at Stanton St Quintin, then Grittleton, Pucklechurch, Frampton Cotterell, Olveston and Aust, over the Severn Bridge, and on through Caldicot, Magor, Newport, Bassaleg and Machen to Caerphilly.',
     ],
     links: [['The route on Strava', 'https://www.strava.com/routes/3570110003863141248']],
-    stop: 'campsite',
-    points: [
-      [51.4588, -0.9719], // Reading station
-      [51.4530, -0.9700], [51.4420, -1.0050], // Kennet, Fobney
-      [51.4370, -1.0750], // Theale
-      [51.4150, -1.1300], [51.3990, -1.1800], // Woolhampton
-      [51.4000, -1.2600], // Thatcham
-      [51.4010, -1.3230], // Newbury
-      [51.3980, -1.4460], // Kintbury
-      [51.4150, -1.5150], // Hungerford
-      [51.4050, -1.5620], // Froxfield
-      [51.3800, -1.6020], // Great Bedwyn
-      [51.4000, -1.6700], // Savernake Forest
-      [51.4200, -1.7300], // Marlborough
-      [51.4280, -1.8540], // Avebury
-      [51.4300, -1.9300], [51.4380, -2.0040], // Calne
-      [51.4520, -2.0700], [51.4610, -2.1160], // Chippenham
-      [51.4400, -2.1250], [51.4200, -2.1200], // Lackham
-      [51.4147, -2.1180], // Lacock
-      [51.41379, -2.12962], // Campsite
-      [51.4250, -2.1600], [51.4330, -2.1850], // Corsham
-      [51.4150, -2.2470], // Box
-      [51.3990, -2.3070], // Bathford
-      [51.3800, -2.3600], // Bath
-      [51.4040, -2.4500], // Saltford
-      [51.4230, -2.4750], // Bitton
-      [51.4600, -2.4750], // Warmley
-      [51.4800, -2.5250], // Fishponds
-      [51.5000, -2.5300], // Frenchay
-      [51.5300, -2.5600], // Bradley Stoke
-      [51.5530, -2.5700], // Almondsbury
-      [51.5800, -2.5900], [51.6000, -2.6200], // Aust
-      [51.6100, -2.6430], // Severn Bridge
-      [51.6200, -2.6550], [51.6420, -2.6750], // Chepstow
-      [51.6200, -2.7300], [51.6110, -2.7700], // Caerwent
-      [51.6050, -2.8400], // Penhow
-      [51.5900, -2.9200], // Llanwern
-      [51.5880, -2.9980], // Newport
-      [51.5770, -3.0500], // Bassaleg
-      [51.5800, -3.0800], // Rhiwderin
-      [51.5930, -3.1350], // Machen
-      [51.5920, -3.1980], // Bedwas
-      [51.5763, -3.2205], // Caerphilly
-    ],
+    points: BIKE_ROUTE,
+    // From the route at Stanton St Quintin down to the campsite at Kington Langley (about 3 km, roughly drawn)
+    spur: [[51.51721, -2.11409], [51.5050, -2.1130], [51.49073, -2.11086]],
   },
   {
     id: 'train',
@@ -182,22 +142,23 @@ export const PLACES = [
     at: [51.4588, -0.9719],
     body: [
       'Meet at Reading station on Friday morning, off the train from Paddington.',
-      'From here the route picks up the Kennet and Avon Canal towpath and the Kennet valley west towards Newbury.',
+      'From here the route heads south-west through Burghfield and Aldermaston, then west along the Kennet valley towards Hungerford.',
     ],
   },
   {
     id: 'campsite',
     kind: 'camp',
     symbol: '△',
-    name: 'Piccadilly Caravan Park, Lacock',
+    name: 'Church Farm, Kington Langley',
     kicker: `Camp: ${DATES.friday}`,
-    at: [51.41379, -2.12962],
-    facts: [['Tent pitch', 'From £26 a night for 2 adults'], ['Open', '22 March to 1 November 2027'], ['Address', 'Folly Lane West, Lacock, Chippenham SN15 2LP']],
+    at: [51.49073, -2.11086],
+    facts: [['From the route', 'About 3 km, from Stanton St Quintin'], ['Day 1', 'About 108 km from Reading'], ['Address', 'Middle Common, Kington Langley, Chippenham SN15 5NN']],
     body: [
-      'A small, well-reviewed park 3 miles south of Chippenham and about 96 km from Reading, so it splits the ride almost in half.',
-      'Grass tent pitches, showers, a drying room and a laundry. Lacock village, with its pubs and the abbey, is a 10 minute walk.',
+      'A small farm site in the village of Kington Langley, 3 miles north of Chippenham. It is the nearest campsite with tent pitches to the route, which passes about 3 km to the north, and it splits the ride almost in half.',
+      'Four tent pitches, with showers, toilets, a drying room and a laundry. There is a pub in the village. It doesn\'t take online bookings, so it needs a call or a visit to book.',
+      'Back-up: Piccadilly Caravan Park at Lacock (bookable online, tents from £26 a night for two), about 11 km off the route.',
     ],
-    links: [['Book on Pitchup', 'https://www.pitchup.com/campsites/England/South_West/Wiltshire/Chippenham/piccadilly-caravan-park/']],
+    links: [['Church Farm on Pitchup', 'https://www.pitchup.com/campsites/England/South_West/Wiltshire/kington-langley/church_farm'], ['Piccadilly Caravan Park', 'https://www.pitchup.com/campsites/England/South_West/Wiltshire/Chippenham/piccadilly-caravan-park/']],
   },
   {
     id: 'caerphilly',

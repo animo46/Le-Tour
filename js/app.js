@@ -62,7 +62,8 @@ const LINES = {
 // Draw the stage first, then the train and the bike on top
 for (const route of [...ROUTES].sort((a, b) => ['stage', 'train', 'bike'].indexOf(a.kind) - ['stage', 'train', 'bike'].indexOf(b.kind))) {
   const pts = route.points.map(project);
-  const d = pathOf(pts);
+  const spur = route.spur ? route.spur.map(project) : null;
+  const d = pathOf(pts) + (spur ? pathOf(spur) : '');
   const g = svgEl('g', { class: `route-group ${route.kind}` }, routeLayer);
   for (const [cls, width, dash] of LINES[route.kind]) {
     const line = px(svgEl('path', { class: `route ${cls}`, d }, g), 'stroke-width', width);
@@ -82,7 +83,7 @@ for (const route of [...ROUTES].sort((a, b) => ['stage', 'train', 'bike'].indexO
   const hit = px(svgEl('path', { class: 'route-hit', d, role: 'button', tabindex: 0, 'aria-label': route.name }, g), 'stroke-width', 26);
   hit.addEventListener('click', () => tapped(route.id));
   hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(route.id); } });
-  items.set(route.id, { data: route, node: g, box: boxOf(pts) });
+  items.set(route.id, { data: route, node: g, box: boxOf(spur ? pts.concat(spur) : pts) });
 }
 
 const LABEL_SIDE = { reading: 'below', campsite: 'below', caerphilly: 'above' };

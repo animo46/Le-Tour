@@ -62,8 +62,8 @@ const LINES = {
 // Draw the stage first, then the train and the bike on top
 for (const route of [...ROUTES].sort((a, b) => ['stage', 'train', 'bike'].indexOf(a.kind) - ['stage', 'train', 'bike'].indexOf(b.kind))) {
   const pts = route.points.map(project);
-  const spur = route.spur ? route.spur.map(project) : null;
-  const d = pathOf(pts) + (spur ? pathOf(spur) : '');
+  const spurs = (route.spurs || []).map(spur => spur.map(project));
+  const d = pathOf(pts) + spurs.map(pathOf).join('');
   const g = svgEl('g', { class: `route-group ${route.kind}` }, routeLayer);
   for (const [cls, width, dash] of LINES[route.kind]) {
     const line = px(svgEl('path', { class: `route ${cls}`, d }, g), 'stroke-width', width);
@@ -83,11 +83,12 @@ for (const route of [...ROUTES].sort((a, b) => ['stage', 'train', 'bike'].indexO
   const hit = px(svgEl('path', { class: 'route-hit', d, role: 'button', tabindex: 0, 'aria-label': route.name }, g), 'stroke-width', 26);
   hit.addEventListener('click', () => tapped(route.id));
   hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(route.id); } });
-  items.set(route.id, { data: route, node: g, box: boxOf(spur ? pts.concat(spur) : pts) });
+  items.set(route.id, { data: route, node: g, box: boxOf(pts.concat(...spurs)) });
 }
 
-const LABEL_SIDE = { reading: 'below', campsite: 'below', caerphilly: 'above' };
-const LABEL_TEXT = { reading: 'Reading', campsite: 'Campsite', caerphilly: 'Caerphilly' };
+const crowded = []; // { node, near: [dx, dy] in map units to the place it would cover }
+const LABEL_SIDE = { reading: 'below', campsite: 'below', caerphilly: 'above', garth: 'left' };
+const LABEL_TEXT = { reading: 'Reading', campsite: 'Friday camp', caerphilly: 'Caerphilly', garth: 'Saturday camp' };
 for (const place of PLACES) {
   const [x, y] = project(place.at);
   const g = svgEl('g', { class: `marker ${place.kind}`, role: 'button', tabindex: 0, 'aria-label': place.name }, markerLayer);
@@ -101,6 +102,11 @@ for (const place of PLACES) {
   sized.push([g, 'transform', k => `translate(${x} ${y}) scale(${k})`]);
   g.addEventListener('click', () => tapped(place.id));
   g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(place.id); } });
+  if (place.near) {
+    const [nx, ny] = project(PLACES.find(p => p.id === place.near).at);
+    g.dataset.id = place.id;
+    crowded.push({ node: g, near: [x - nx, y - ny] });
+  }
   const r = 0.6; // a little room round a place when zooming to it
   items.set(place.id, { data: place, node: g, box: { x0: x - r * 20, y0: y - r * 20, x1: x + r * 20, y1: y + r * 20 } });
 }
@@ -124,6 +130,8 @@ function render() {
     const value = typeof n === 'function' ? n(k) : Array.isArray(n) ? n.map(v => v * k).join(' ') : n * k;
     node.setAttribute(attr, value);
   }
+  // Zoomed out, the Saturday campsite sits on top of Caerphilly: show it once there's room for both
+  for (const { node, near } of crowded) node.style.display = Math.hypot(near[0], near[1]) / k < 40 && selected !== node.dataset.id ? 'none' : '';
 }
 
 /** The part of the map not under the sheet, in pixels. */
@@ -283,23 +291,21 @@ function select(id) {
   const { data } = item;
   fillSheet({ ...data, colour: COLOURS[data.kind] });
   mark(id);
+  $('sheet-close').hidden = false;
+  render();
 }
 
 function showPlan() {
   fillSheet({ ...PLAN, name: PLAN.title, colour: 'var(--yellow)' });
   mark('plan');
+  $('sheet-close').hidden = true;
+  render();
 }
 
-function close() {
-  if ($('sheet').hidden) return;
-  $('sheet').hidden = true;
-  document.body.classList.remove('sheet-open');
-  mark(null);
-}
-
-$('sheet-close').addEventListener('click', close);
-$('plan-btn').addEventListener('click', () => (selected === 'plan' ? close() : showPlan()));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+// The plan is the resting view: it has no close button, and closing anything else goes back to it
+$('sheet-close').addEventListener('click', showPlan);
+$('plan-btn').addEventListener('click', showPlan);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') showPlan(); });
 
 /* ---------- Start ---------- */
 

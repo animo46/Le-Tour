@@ -1,4 +1,4 @@
-/* The trip page: a header, the legend, the map filling the rest, and a sheet with the details of whatever
+/* The trip page: a header, the map filling the rest, and a sheet with the details of whatever
    was tapped. Tokens come from css/base.css (the same as Triv-ia). */
 
 :root {
@@ -46,50 +46,12 @@ body { overflow: hidden; overscroll-behavior: none; }
   gap: 14px;
   padding: max(14px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 10px
            max(var(--gutter), env(safe-area-inset-left));
+  padding-bottom: 22px;
   border-top: 12px solid var(--yellow);
 }
 .trip-head h1 { font-size: 1.75rem; }
 .tagline { font-size: 0.9375rem; font-weight: 700; color: var(--muted); line-height: 1.3; }
 .plan-btn { flex: none; min-height: 44px; padding: 0 16px; }
-
-/* ---------- Legend: tap one to see it ---------- */
-.legend {
-  display: flex;
-  gap: 8px;
-  margin: 0;
-  padding: 0 max(var(--gutter), env(safe-area-inset-right)) 12px max(var(--gutter), env(safe-area-inset-left));
-  list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.legend::-webkit-scrollbar { display: none; }
-.legend-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 12px 0 10px;
-  white-space: nowrap;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 800;
-  color: var(--text);
-  background: var(--bg);
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  cursor: pointer;
-}
-.legend-btn[aria-pressed="true"] { color: #000; background: var(--yellow); border-color: #000; }
-@media (hover: hover) { .legend-btn:hover { color: #000; background: var(--green); border-color: #000; } }
-.legend-key { flex: none; display: block; width: 26px; height: 10px; }
-.legend-key.stage { height: 8px; background: var(--stage); outline: 2px solid #000; }
-.legend-key.bike { height: 0; border-top: 4px dotted var(--bike); }
-.legend-key.train { height: 6px; background: repeating-linear-gradient(90deg, var(--train) 0 6px, var(--train-gap) 6px 10px); outline: 2px solid var(--train); }
-.legend-key.square { width: 16px; height: 16px; border: 2px solid #000; }
-.legend-key.start { background: var(--start); }
-.legend-key.camp { background: var(--camp); }
-.legend-key.finish { background: var(--finish); }
 
 /* ---------- Map ---------- */
 .map-wrap {
@@ -186,7 +148,7 @@ body { overflow: hidden; overscroll-behavior: none; }
   right: 0;
   bottom: 0;
   z-index: 10;
-  max-height: 46svh;
+  max-height: 38svh;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -216,10 +178,6 @@ body { overflow: hidden; overscroll-behavior: none; }
 
 .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
-/* A phone with the sheet open: the zoom buttons would sit under it (pinching still zooms) */
-@media (max-width: 899px) {
-  .sheet-open .zoom { display: none; }
-}
 @media (max-width: 520px) {
   .trip-head h1 { font-size: 1.5rem; }
   .tagline { font-size: 0.875rem; }
@@ -237,5 +195,6 @@ body { overflow: hidden; overscroll-behavior: none; }
     box-shadow: -8px 0 24px rgb(0 0 0 / 0.12);
   }
   .sheet-bar { height: 12px; }
+  .sheet-open .zoom { right: 412px; }
   .sheet-inner { padding-top: 16px; }
 }

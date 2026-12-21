@@ -1,5 +1,5 @@
 // The trip map: southern England and Wales with the Stage 3 route, the bike route, the train and three places.
-// Tap a place, a line or a legend button to read about it in the sheet. The map pans with one finger or the
+// Tap a place or a line to read about it in the sheet (the plan shows when the page opens). The map pans with one finger or the
 // mouse, zooms with two fingers, the mouse wheel or the + − buttons. A link to #campsite (or any id in
 // trip.js, or #plan) opens with that part shown.
 
@@ -105,35 +105,12 @@ for (const place of PLACES) {
   items.set(place.id, { data: place, node: g, box: { x0: x - r * 20, y0: y - r * 20, x1: x + r * 20, y1: y + r * 20 } });
 }
 
-/* ---------- Legend ---------- */
-
-const LEGEND = [
-  ['stage', 'Stage 3', 'stage'],
-  ['bike', 'Bike route', 'bike'],
-  ['train', 'Train', 'train'],
-  ['reading', 'Reading', 'square start'],
-  ['campsite', 'Campsite', 'square camp'],
-  ['caerphilly', 'Caerphilly', 'square finish'],
-];
-const legendButtons = new Map();
-for (const [id, label, key] of LEGEND) {
-  const li = el('li');
-  const btn = el('button', 'legend-btn');
-  btn.type = 'button';
-  btn.setAttribute('aria-pressed', 'false');
-  btn.append(el('span', `legend-key ${key}`), label);
-  btn.addEventListener('click', () => (selected === id ? close() : select(id)));
-  li.append(btn);
-  $('legend').append(li);
-  legendButtons.set(id, btn);
-}
-
 /* ---------- The view: a viewBox, centre and width in map units ---------- */
 
 const ALL = (() => {
   const b = boxOf([...items.values()].flatMap(({ box }) => [[box.x0, box.y0], [box.x1, box.y1]]));
-  const m = (b.x1 - b.x0) * 0.07; // room for the labels at the ends
-  return { x0: b.x0 - m, y0: b.y0 - m, x1: b.x1 + m, y1: b.y1 + m };
+  const m = (b.x1 - b.x0) * 0.07; // room for the labels at the ends: more on the right, for "Paddington"
+  return { x0: b.x0 - m, y0: b.y0 - m, x1: b.x1 + m * 3.4, y1: b.y1 + m };
 })();
 const view = { cx: 0, cy: 0, w: 400 };
 const MIN_W = 12, MAX_W = 900;
@@ -242,12 +219,6 @@ function startGesture() {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
 }
 
-// A tap on the sea or the land closes the sheet
-svg.addEventListener('click', e => {
-  if (moved) return;
-  if (e.target.closest('.marker, .route-hit')) return;
-  close();
-});
 
 /* ---------- The sheet ---------- */
 
@@ -301,7 +272,6 @@ function mark(id) {
   for (const [key, { node }] of items) {
     node.classList.toggle(node.classList.contains('marker') ? 'selected' : 'selected-route', key === id);
   }
-  for (const [key, btn] of legendButtons) btn.setAttribute('aria-pressed', String(key === id));
   $('plan-btn').setAttribute('aria-pressed', String(id === 'plan'));
   history.replaceState(null, '', id ? `#${id}` : location.pathname + location.search);
 }
@@ -313,14 +283,11 @@ function select(id) {
   const { data } = item;
   fillSheet({ ...data, colour: COLOURS[data.kind] });
   mark(id);
-  legendButtons.get(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  fit(item.box, { minW: data.kind === 'stage' || data.kind === 'bike' || data.kind === 'train' ? 60 : 140 });
 }
 
 function showPlan() {
   fillSheet({ ...PLAN, name: PLAN.title, colour: 'var(--yellow)' });
   mark('plan');
-  fit(ALL);
 }
 
 function close() {
@@ -344,6 +311,7 @@ new ResizeObserver(() => {
 }).observe(svg);
 
 measure();
-fit(ALL, { pad: 24 });
+// Open with the plan (or the part named in the link) in the sheet, and the whole trip in view above it
 const start = decodeURIComponent(location.hash.slice(1));
-if (start) select(start);
+if (items.has(start)) select(start); else showPlan();
+fit(ALL, { pad: 24 });

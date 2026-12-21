@@ -1,0 +1,348 @@
+// The trip map: southern England and Wales with the Stage 3 route, the bike route, the train and three places.
+// Tap a place, a line or a legend button to read about it in the sheet. The map pans with one finger or the
+// mouse, zooms with two fingers, the mouse wheel or the + − buttons. A link to #campsite (or any id in
+// trip.js, or #plan) opens with that part shown.
+
+import { MAP } from './map-data.js';
+import { PLAN, ROUTES, PLACES } from './trip.js';
+
+const $ = id => document.getElementById(id);
+const SVG = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs = {}, parent) => {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.append(node);
+  return node;
+};
+const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
+
+/* ---------- Projection (the same as the Triv-ia UK map) ---------- */
+
+const RAD = Math.PI / 180;
+function project([lat, lon]) {
+  const { centre: [lon0, lat0], scale, minX, minY } = MAP.projection;
+  const l = (lon - lon0) * RAD, p = lat * RAD;
+  const s0 = Math.sin(lat0 * RAD), c0 = Math.cos(lat0 * RAD);
+  const k = Math.sqrt(2 / (1 + s0 * Math.sin(p) + c0 * Math.cos(p) * Math.cos(l)));
+  const x = k * Math.cos(p) * Math.sin(l);
+  const y = -k * (c0 * Math.sin(p) - s0 * Math.cos(p) * Math.cos(l));
+  return [(x - minX) * scale, (y - minY) * scale];
+}
+const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join('');
+const boxOf = pts => pts.reduce((b, [x, y]) => ({
+  x0: Math.min(b.x0, x), y0: Math.min(b.y0, y), x1: Math.max(b.x1, x), y1: Math.max(b.y1, y),
+}), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+
+/* ---------- Drawing ---------- */
+
+const svg = $('map');
+const wrap = $('map-wrap');
+// Everything sized in screen pixels is redrawn on zoom: [element, attribute, pixels] or a function
+const sized = [];
+const px = (node, attr, n) => { sized.push([node, attr, n]); return node; };
+
+const land = svgEl('g', {}, svg);
+svgEl('path', { class: 'land-other', d: MAP.other }, land);
+const countyD = Object.values(MAP.areas).join('');
+// The coast: a thick line under the counties, whose inner half the counties then cover
+px(svgEl('path', { class: 'coast', d: countyD }, land), 'stroke-width', 3);
+const countyGroup = svgEl('g', {}, land);
+for (const d of Object.values(MAP.areas)) px(svgEl('path', { class: 'county', d }, countyGroup), 'stroke-width', 1);
+
+const routeLayer = svgEl('g', {}, svg);
+const markerLayer = svgEl('g', {}, svg);
+const items = new Map(); // id → { data, node, box }
+
+const LINES = {
+  stage: [['stage-casing', 9], ['stage-line', 5]],
+  bike: [['bike-glow', 14], ['bike-line', 4.5, [0, 9]]],
+  train: [['train-casing', 6], ['train-line', 2.5, [7, 7]]],
+};
+
+// Draw the stage first, then the train and the bike on top
+for (const route of [...ROUTES].sort((a, b) => ['stage', 'train', 'bike'].indexOf(a.kind) - ['stage', 'train', 'bike'].indexOf(b.kind))) {
+  const pts = route.points.map(project);
+  const d = pathOf(pts);
+  const g = svgEl('g', { class: `route-group ${route.kind}` }, routeLayer);
+  for (const [cls, width, dash] of LINES[route.kind]) {
+    const line = px(svgEl('path', { class: `route ${cls}`, d }, g), 'stroke-width', width);
+    if (dash) sized.push([line, 'stroke-dasharray', dash]);
+  }
+  // Labelled dots at the ends that aren't already places
+  (route.ends || []).forEach((label, i) => {
+    if (!label) return;
+    const [x, y] = i ? pts[pts.length - 1] : pts[0];
+    const dot = svgEl('g', { class: 'end' }, g);
+    svgEl('circle', { class: 'end-dot', r: 5, 'stroke-width': 2.5 }, dot);
+    const below = i === 1;
+    svgEl('text', { class: 'end-label', x: below ? 0 : 9, y: below ? 18 : 0, 'text-anchor': below ? 'middle' : 'start', 'dominant-baseline': 'central', 'font-size': 13, 'stroke-width': 3.5 }, dot)
+      .textContent = label;
+    sized.push([dot, 'transform', k => `translate(${x} ${y}) scale(${k})`]);
+  });
+  const hit = px(svgEl('path', { class: 'route-hit', d, role: 'button', tabindex: 0, 'aria-label': route.name }, g), 'stroke-width', 26);
+  hit.addEventListener('click', () => tapped(route.id));
+  hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(route.id); } });
+  items.set(route.id, { data: route, node: g, box: boxOf(pts) });
+}
+
+const LABEL_SIDE = { reading: 'below', campsite: 'below', caerphilly: 'above' };
+const LABEL_TEXT = { reading: 'Reading', campsite: 'Campsite', caerphilly: 'Caerphilly' };
+for (const place of PLACES) {
+  const [x, y] = project(place.at);
+  const g = svgEl('g', { class: `marker ${place.kind}`, role: 'button', tabindex: 0, 'aria-label': place.name }, markerLayer);
+  svgEl('rect', { class: 'ring', x: -17, y: -17, width: 34, height: 34, 'stroke-width': 4 }, g);
+  svgEl('rect', { class: 'box', x: -12, y: -12, width: 24, height: 24, 'stroke-width': 3 }, g);
+  svgEl('text', { class: 'symbol', 'font-size': place.symbol === '△' ? 13 : 14, y: place.symbol === '△' ? -1 : 0 }, g).textContent = place.symbol;
+  const side = LABEL_SIDE[place.id];
+  const pos = { right: [18, 0, 'start'], left: [-18, 0, 'end'], below: [0, 26, 'middle'], above: [0, -26, 'middle'] }[side];
+  svgEl('text', { class: 'marker-label', x: pos[0], y: pos[1], 'text-anchor': pos[2], 'dominant-baseline': 'central', 'font-size': 14, 'stroke-width': 4 }, g)
+    .textContent = LABEL_TEXT[place.id];
+  sized.push([g, 'transform', k => `translate(${x} ${y}) scale(${k})`]);
+  g.addEventListener('click', () => tapped(place.id));
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(place.id); } });
+  const r = 0.6; // a little room round a place when zooming to it
+  items.set(place.id, { data: place, node: g, box: { x0: x - r * 20, y0: y - r * 20, x1: x + r * 20, y1: y + r * 20 } });
+}
+
+/* ---------- Legend ---------- */
+
+const LEGEND = [
+  ['stage', 'Stage 3', 'stage'],
+  ['bike', 'Bike route', 'bike'],
+  ['train', 'Train', 'train'],
+  ['reading', 'Reading', 'square start'],
+  ['campsite', 'Campsite', 'square camp'],
+  ['caerphilly', 'Caerphilly', 'square finish'],
+];
+const legendButtons = new Map();
+for (const [id, label, key] of LEGEND) {
+  const li = el('li');
+  const btn = el('button', 'legend-btn');
+  btn.type = 'button';
+  btn.setAttribute('aria-pressed', 'false');
+  btn.append(el('span', `legend-key ${key}`), label);
+  btn.addEventListener('click', () => (selected === id ? close() : select(id)));
+  li.append(btn);
+  $('legend').append(li);
+  legendButtons.set(id, btn);
+}
+
+/* ---------- The view: a viewBox, centre and width in map units ---------- */
+
+const ALL = (() => {
+  const b = boxOf([...items.values()].flatMap(({ box }) => [[box.x0, box.y0], [box.x1, box.y1]]));
+  const m = (b.x1 - b.x0) * 0.07; // room for the labels at the ends
+  return { x0: b.x0 - m, y0: b.y0 - m, x1: b.x1 + m, y1: b.y1 + m };
+})();
+const view = { cx: 0, cy: 0, w: 400 };
+const MIN_W = 12, MAX_W = 900;
+let size = { w: 1, h: 1 };
+
+function render() {
+  const h = view.w * size.h / size.w;
+  svg.setAttribute('viewBox', `${view.cx - view.w / 2} ${view.cy - h / 2} ${view.w} ${h}`);
+  const k = view.w / size.w; // map units per screen pixel
+  for (const [node, attr, n] of sized) {
+    const value = typeof n === 'function' ? n(k) : Array.isArray(n) ? n.map(v => v * k).join(' ') : n * k;
+    node.setAttribute(attr, value);
+  }
+}
+
+/** The part of the map not under the sheet, in pixels. */
+function openArea() {
+  const sheet = $('sheet');
+  const area = { left: 0, top: 0, right: size.w, bottom: size.h };
+  if (!sheet.hidden) {
+    const s = sheet.getBoundingClientRect(), m = wrap.getBoundingClientRect();
+    if (s.left > m.left + 10) area.right = Math.max(size.w * 0.3, s.left - m.left);
+    else area.bottom = Math.max(size.h * 0.3, s.top - m.top);
+  }
+  return area;
+}
+
+/** Shows a box of the map in the part of the screen the sheet doesn't cover. */
+function fit(box, { pad = 36, minW = 60 } = {}) {
+  const a = openArea();
+  const aw = a.right - a.left - pad * 2, ah = a.bottom - a.top - pad * 2;
+  const k = Math.max((box.x1 - box.x0) / aw, (box.y1 - box.y0) / ah, minW / size.w);
+  view.w = Math.min(MAX_W, Math.max(MIN_W, k * size.w));
+  const kk = view.w / size.w;
+  // Centre the box in the open area
+  const offX = ((a.left + a.right) / 2 - size.w / 2) * kk, offY = ((a.top + a.bottom) / 2 - size.h / 2) * kk;
+  view.cx = (box.x0 + box.x1) / 2 - offX;
+  view.cy = (box.y0 + box.y1) / 2 - offY;
+  render();
+}
+
+function measure() {
+  const r = svg.getBoundingClientRect();
+  size = { w: Math.max(1, r.width), h: Math.max(1, r.height) };
+}
+
+function zoomAt(factor, sx = size.w / 2, sy = size.h / 2) {
+  const k = view.w / size.w;
+  const mx = view.cx + (sx - size.w / 2) * k, my = view.cy + (sy - size.h / 2) * k;
+  const w = Math.min(MAX_W, Math.max(MIN_W, view.w / factor));
+  const k2 = w / size.w;
+  view.w = w;
+  view.cx = mx - (sx - size.w / 2) * k2;
+  view.cy = my - (sy - size.h / 2) * k2;
+  render();
+}
+
+$('zoom-in').addEventListener('click', () => zoomAt(1.6));
+$('zoom-out').addEventListener('click', () => zoomAt(1 / 1.6));
+$('zoom-fit').addEventListener('click', () => fit(ALL));
+
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025)), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+// Pan with one pointer, pinch with two. A press that hardly moves is left as a tap.
+const pointers = new Map();
+let gesture = null;
+let moved = false;
+svg.addEventListener('pointerdown', e => {
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) moved = false;
+  gesture = startGesture();
+});
+window.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const now = startGesture();
+  if (!gesture || !now) return;
+  if (!moved && Math.hypot(now.x - gesture.x, now.y - gesture.y) < 6 && Math.abs(now.d - gesture.d) < 6) return;
+  moved = true;
+  svg.classList.add('dragging');
+  const r = svg.getBoundingClientRect();
+  if (now.d && gesture.d) zoomAt(now.d / gesture.d, now.x - r.left, now.y - r.top);
+  const k = view.w / size.w;
+  view.cx -= (now.x - gesture.x) * k;
+  view.cy -= (now.y - gesture.y) * k;
+  render();
+  gesture = now;
+});
+const lift = e => {
+  if (!pointers.delete(e.pointerId)) return;
+  gesture = startGesture();
+  if (!pointers.size) svg.classList.remove('dragging');
+};
+window.addEventListener('pointerup', lift);
+window.addEventListener('pointercancel', lift);
+
+function startGesture() {
+  const ps = [...pointers.values()];
+  if (!ps.length) return null;
+  if (ps.length === 1) return { x: ps[0].x, y: ps[0].y, d: 0 };
+  const [a, b] = ps;
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
+}
+
+// A tap on the sea or the land closes the sheet
+svg.addEventListener('click', e => {
+  if (moved) return;
+  if (e.target.closest('.marker, .route-hit')) return;
+  close();
+});
+
+/* ---------- The sheet ---------- */
+
+const COLOURS = { stage: 'var(--stage)', bike: 'var(--bike)', train: 'var(--train)', start: 'var(--start)', camp: 'var(--camp)', finish: 'var(--finish)' };
+let selected = null;
+
+function tapped(id) {
+  if (moved) return;
+  select(id);
+}
+
+function fillSheet({ kicker, name, facts, body, links, days, colour }) {
+  $('sheet-kicker').textContent = kicker || '';
+  $('sheet-title').textContent = name;
+  $('sheet').style.setProperty('--sheet-colour', colour);
+  const out = $('sheet-body');
+  out.replaceChildren();
+  if (facts?.length) {
+    const dl = el('dl', 'facts');
+    for (const [term, value] of facts) dl.append(el('dt', '', term), el('dd', '', value));
+    out.append(dl);
+  }
+  for (const p of body || []) out.append(el('p', '', p));
+  if (days?.length) {
+    const ul = el('ul', 'days');
+    for (const { day, text } of days) {
+      const li = el('li');
+      li.append(el('h3', '', day), el('p', '', text));
+      ul.append(li);
+    }
+    out.append(ul);
+  }
+  if (links?.length) {
+    const p = el('p', 'links');
+    for (const [text, href] of links) {
+      const a = el('a', '', text);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      p.append(a);
+    }
+    out.append(p);
+  }
+  $('sheet').hidden = false;
+  document.body.classList.add('sheet-open');
+  document.querySelector('.sheet-inner').scrollTo(0, 0);
+}
+
+function mark(id) {
+  selected = id;
+  for (const [key, { node }] of items) {
+    node.classList.toggle(node.classList.contains('marker') ? 'selected' : 'selected-route', key === id);
+  }
+  for (const [key, btn] of legendButtons) btn.setAttribute('aria-pressed', String(key === id));
+  $('plan-btn').setAttribute('aria-pressed', String(id === 'plan'));
+  history.replaceState(null, '', id ? `#${id}` : location.pathname + location.search);
+}
+
+function select(id) {
+  if (id === 'plan') return showPlan();
+  const item = items.get(id);
+  if (!item) return;
+  const { data } = item;
+  fillSheet({ ...data, colour: COLOURS[data.kind] });
+  mark(id);
+  legendButtons.get(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  fit(item.box, { minW: data.kind === 'stage' || data.kind === 'bike' || data.kind === 'train' ? 60 : 140 });
+}
+
+function showPlan() {
+  fillSheet({ ...PLAN, name: PLAN.title, colour: 'var(--yellow)' });
+  mark('plan');
+  fit(ALL);
+}
+
+function close() {
+  if ($('sheet').hidden) return;
+  $('sheet').hidden = true;
+  document.body.classList.remove('sheet-open');
+  mark(null);
+}
+
+$('sheet-close').addEventListener('click', close);
+$('plan-btn').addEventListener('click', () => (selected === 'plan' ? close() : showPlan()));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+/* ---------- Start ---------- */
+
+new ResizeObserver(() => {
+  const k = view.w / size.w;
+  measure();
+  view.w = k * size.w; // keep the scale; the window onto the map grows or shrinks
+  render();
+}).observe(svg);
+
+measure();
+fit(ALL, { pad: 24 });
+const start = decodeURIComponent(location.hash.slice(1));
+if (start) select(start);

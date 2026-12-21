@@ -1,0 +1,18 @@
+LE TOUR 2027 - SOURCES AND LICENCES
+===================================
+
+Figtree typeface (fonts/figtree-latin.woff2)
+  Figtree by Erik Kennedy, https://github.com/erikdkennedy/figtree
+  Copyright 2022 The Figtree Project Authors. Licensed under the SIL Open Font License,
+  Version 1.1 (https://openfontlicense.org). Latin subset of the variable font (weights
+  400-900), as served by Google Fonts. Under the OFL the font may be bundled and
+  redistributed with this site; it must not be sold on its own.
+
+js/map-data.js (the map)
+  Cut by tools/build-map.mjs from the Triv-ia UK map (github.com/animo46/quiz,
+  quizzes/map/maps/uk.js), which is built from:
+  - County boundaries from evansd/uk-ceremonial-counties
+    (https://github.com/evansd/uk-ceremonial-counties), built from ONS ward boundaries for
+    Great Britain (December 2015), Office for National Statistics, licensed under the Open
+    Government Licence v3.0. Contains OS data © Crown copyright and database right 2015.
+  - Surrounding land from Natural Earth (naturalearthdata.com), public domain.

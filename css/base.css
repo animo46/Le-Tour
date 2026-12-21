@@ -1,0 +1,198 @@
+/* Shared tokens, reset and components used by every page. */
+
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+                 U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Light is the default: white paper, black ink. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel-raised: #ffffff;
+  --ink: #000000;          /* outlines and rules */
+  --line: #000000;
+  --line-soft: #d4d4d4;    /* quiet dividers, e.g. between missed flags */
+  --text: #000000;
+  --muted: #4a4a4a;
+  --on-ink: #ffffff;       /* text on a solid ink fill */
+
+  /* Brand colour blocks; text on them is always black */
+  --blue: #0abbee;
+  --blue-light: #e5f7fc;
+  --green: #02c245;
+  --green-light: #ebfaf0;
+  --yellow: #ffdc1a;
+  --red: #ff614a;
+  --red-light: #ffeeeb;
+  --focus: #23bced;
+
+  --accent: var(--text);   /* links */
+  --good: #02c245;
+  --good-wash: var(--green-light);
+  --good-glow: rgb(2 194 69 / 0.35);
+  --on-good: #000000;
+  --bad: #c0321d;
+  --bad-wash: var(--red-light);
+  --bad-line: #e5452c;
+  --flag-edge: rgb(0 0 0 / 0.55);
+  --scrim: rgb(0 0 0 / 0.55);
+
+  --border: 3px;
+  --radius: 0px;
+  --tap: 52px;
+  --gutter: 20px;
+}
+
+/* Dark: black paper, white ink. Colour blocks stay bright with black text. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0d0d0d;
+    --panel: #0d0d0d;
+    --panel-raised: #1a1a1a;
+    --ink: #ffffff;
+    --line: #ffffff;
+    --line-soft: #3a3a3a;
+    --text: #ffffff;
+    --muted: #b8b8b8;
+    --on-ink: #000000;
+    --good-wash: rgb(2 194 69 / 0.18);
+    --bad: #ff7b67;
+    --bad-wash: rgb(255 97 74 / 0.16);
+    --flag-edge: rgb(255 255 255 / 0.45);
+    --scrim: rgb(0 0 0 / 0.7);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.55 "Figtree", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+[hidden] { display: none !important; }
+
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 2.25rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; font-weight: 900; line-height: 1.2; letter-spacing: -0.015em; }
+h3 { font-size: 1.125rem; font-weight: 900; }
+.muted { color: var(--muted); }
+
+:root {
+  --page-end: 40px; /* bottom padding on screens: taller than the 34px home bar */
+  --focus-ring: 0 0 0 8px var(--focus);
+  --focus-ring-tight: 0 0 0 3px var(--ink), 0 0 0 6px var(--focus);
+}
+/* Keyboard focus: an ink ring with blue outside it */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
+
+/* Page container with safe-area padding for notches and home bars. */
+.screen {
+  min-height: 100vh;
+  /* svh, not dvh: dvh changes as Safari's toolbar collapses and makes the page judder. Only the screen sets a
+     height, so the page has one fixed end. */
+  min-height: 100svh;
+  max-width: 640px;
+  margin: 0 auto;
+  /* The bottom padding is a fixed size that clears the iPhone home bar, not env(safe-area-inset-bottom):
+     Safari changes that inset as its toolbar shows and hides, which moved the end of the page just as you
+     reached it and made the page judder. */
+  padding: max(16px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+           var(--page-end) max(var(--gutter), env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  min-height: var(--tap);
+  padding: 0 22px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--bg);
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.btn-primary { color: var(--on-ink); background: var(--ink); }
+.btn:active, .btn-primary:active { color: #000; background: var(--green); border-color: #000; }
+@media (hover: hover) {
+  .btn:hover { color: #000; background: var(--green); border-color: #000; }
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-danger { color: #000; background: var(--red); border-color: #000; }
+.btn-block { width: 100%; }
+
+.link-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 10px 8px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  cursor: pointer;
+}
+
+.icon-btn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text);
+  background: none;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Icons (js/shared/icons.js): sized by the font of whatever holds them */
+.icon { display: block; flex: none; width: 1em; height: 1em; }
+.icon-btn .icon { width: 26px; height: 26px; }
+
+/* Category colour (js/shared/theme.js): a strip along the top of a quiz's screens, in the quiz's shade.
+   It runs edge to edge and under the status bar. */
+.page-strip {
+  display: block;
+  flex: none;
+  height: calc(12px + env(safe-area-inset-top));
+  margin: calc(-1 * max(16px, env(safe-area-inset-top))) calc(-1 * max(var(--gutter), env(safe-area-inset-right))) 0
+          calc(-1 * max(var(--gutter), env(safe-area-inset-left)));
+  background: var(--strip);
+  border-bottom: 2px solid var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

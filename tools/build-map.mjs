@@ -1,4 +1,4 @@
-// Builds js/map-data.js: the counties of southern England and Wales, cut from the Triv-ia UK map
+// Builds js/map-data.js: the counties of England and Wales, cut from the Triv-ia UK map
 // (quiz repo, quizzes/map/maps/uk.js), in the same projection and units.
 //
 //   node tools/build-map.mjs ../quiz/quizzes/map/maps/uk.js
@@ -13,8 +13,8 @@ const src = process.argv[2];
 if (!src) { console.error('Usage: node tools/build-map.mjs <path to quiz uk.js>'); process.exit(1); }
 const { MAP } = await import(pathToFileURL(resolve(src)).href);
 
-// Roughly Pembrokeshire to Essex, Cheshire to the south coast
-const BOX = { x0: 280, y0: 1250, x1: 900, y1: 1680 };
+// England and Wales, from the Lake District (Stage 2) to the south coast (Stage 3)
+const BOX = { x0: 280, y0: 960, x1: 900, y1: 1680 };
 
 /** Every point of a path made of M/m, L/l, H/h, V/v and Z/z commands. */
 function points(d) {

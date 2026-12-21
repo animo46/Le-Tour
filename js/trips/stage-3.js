@@ -1,16 +1,17 @@
-// The trip: what's drawn on the map and what each part says when tapped.
+// Stage 3 trip: train to Reading, bikepack to Caerphilly, watch on Caerphilly Mountain.
+// What's drawn on the map and what each part says when tapped.
 // Points are [latitude, longitude]. Lines are drawn through every point in order.
 
-import { BIKE_ROUTE } from './bike-route.js';
+import { BIKE_ROUTE } from './stage-3-bike.js';
 
-export const DATES = {
+const DATES = {
   friday: 'Friday 2 July 2027',
   saturday: 'Saturday 3 July 2027',
   sunday: 'Sunday 4 July 2027',
 };
 
 // The overview, opened from "The plan" button
-export const PLAN = {
+const PLAN = {
   title: 'The plan',
   kicker: '2 to 4 July 2027',
   body: [
@@ -33,7 +34,7 @@ export const PLAN = {
   ],
 };
 
-export const ROUTES = [
+const ROUTES = [
   {
     id: 'stage',
     kind: 'stage',
@@ -147,10 +148,12 @@ export const ROUTES = [
   },
 ];
 
-export const PLACES = [
+const PLACES = [
   {
     id: 'reading',
     kind: 'start',
+    label: 'Reading',
+    labelSide: 'below',
     symbol: 'S',
     name: 'Reading',
     kicker: `Start: ${DATES.friday}`,
@@ -163,6 +166,8 @@ export const PLACES = [
   {
     id: 'campsite',
     kind: 'camp',
+    label: 'Friday camp',
+    labelSide: 'below',
     symbol: '△',
     name: 'Church Farm, Kington Langley',
     kicker: `Camp: ${DATES.friday}`,
@@ -178,6 +183,8 @@ export const PLACES = [
   {
     id: 'caerphilly',
     kind: 'finish',
+    label: 'Caerphilly',
+    labelSide: 'above',
     symbol: 'F',
     name: 'Caerphilly',
     kicker: `Destination: ${DATES.saturday}`,
@@ -191,6 +198,8 @@ export const PLACES = [
   {
     id: 'garth',
     kind: 'camp',
+    label: 'Saturday camp',
+    labelSide: 'left',
     symbol: '△',
     name: 'Garth Glamping, Gwaelod-y-Garth',
     kicker: `Camp: ${DATES.saturday}`,
@@ -204,3 +213,12 @@ export const PLACES = [
     links: [['Book on Pitchup', 'https://www.pitchup.com/campsites/Wales/South-Wales/Glamorgan/Cardiff/garth-glamping/']],
   },
 ];
+
+export const TRIP = {
+  id: 'stage-3',
+  stage: 3,
+  tagline: 'Reading to Caerphilly by bike, for Stage 3',
+  plan: PLAN,
+  routes: ROUTES,
+  places: PLACES,
+};

@@ -6,8 +6,9 @@ library or npm package. `README.md` describes the structure; keep it up to date.
 
 - Run the site with `npm run serve` (http://localhost:8000) and check it on a phone-sized viewport, in light
   and dark mode. Most people will open it on an iPhone from a link in a group chat.
-- The trip lives in `js/trip.js`. Keep the map simple: only the stage, the bike route, the train and the
-  places (Reading, the two campsites, Caerphilly). No other markers or waypoints unless Andrew asks.
+- Each version of the trip lives in `js/trips/` (Stage 2 and Stage 3, switched with `?stage=`). Keep the map
+  simple: only the stage, the bike route, the train and the places (Stage 3: Reading, the two campsites,
+  Caerphilly; Stage 2: Preston, the Clitheroe campsite, Waddington Fell). No other markers or waypoints unless Andrew asks.
 - Look and feel follow Triv-ia: `css/base.css` tokens (black ink, 3px borders, square corners, Figtree),
   bold but clean. Write "and", never "&". Facts (prices, dates, distances) need a source; say where a line on
   the map is approximate.

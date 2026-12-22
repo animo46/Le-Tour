@@ -16,3 +16,10 @@ js/map-data.js (the map)
     Great Britain (December 2015), Office for National Statistics, licensed under the Open
     Government Licence v3.0. Contains OS data © Crown copyright and database right 2015.
   - Surrounding land from Natural Earth (naturalearthdata.com), public domain.
+
+Roads, rivers and lakes (js/trips/stage-*-lines.js, js/water-data.js): © OpenStreetMap contributors, Overture Maps
+Foundation, under the Open Database Licence (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/
+
+Heights and hill shading (js/trips/stage-*-lines.js, images/relief-*.webp): Terrain Tiles by Mapzen, on AWS Open Data.
+Includes data © Environment Agency copyright and/or database right 2015, and SRTM and GMTED2010 data courtesy of the
+U.S. Geological Survey. https://github.com/tilezen/joerd/blob/master/docs/attribution.md

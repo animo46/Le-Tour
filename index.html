@@ -6,49 +6,45 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="description" content="Train to Reading, bikepack to Caerphilly, and watch Stage 3 of the 2027 Tour de France.">
+<meta name="description" content="Three days by bike to watch the 2027 Tour de France in Britain. Swipe through the plan.">
 <title>Le Tour 2027</title>
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/site.css">
-<script type="module" src="js/app.js"></script>
+<link rel="stylesheet" href="css/story.css">
+<script type="module" src="js/story.js"></script>
 </head>
 <body>
-<main class="trip">
-  <header class="trip-head">
-    <div class="trip-title">
-      <h1>Le Tour 2027</h1>
-      <p class="tagline" id="tagline">Reading to Caerphilly by bike, for Stage 3</p>
-      <nav class="switch" id="switch" aria-label="Which stage"></nav>
-    </div>
-    <button class="btn btn-primary plan-btn" id="plan-btn" type="button" aria-haspopup="dialog">The plan</button>
-  </header>
+<canvas id="map" aria-hidden="true"></canvas>
 
-  <div class="map-wrap" id="map-wrap">
-    <svg class="map" id="map" role="img" aria-label="Map of southern England and Wales showing the trip"></svg>
-    <div class="zoom">
-      <button class="zoom-btn" id="zoom-in" type="button" aria-label="Zoom in">+</button>
-      <button class="zoom-btn" id="zoom-out" type="button" aria-label="Zoom out">−</button>
-      <button class="zoom-btn zoom-fit" id="zoom-fit" type="button" aria-label="Show the whole trip">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg>
-      </button>
-    </div>
-  </div>
+<header class="head" id="head">
+  <a class="wordmark" href="#top" id="wordmark">Le Tour 2027</a>
+  <nav class="switch" aria-label="Which stage">
+    <a href="?stage=2" data-stage="2">Stage 2</a>
+    <a href="?stage=3" data-stage="3">Stage 3</a>
+  </nav>
+  <button class="map-btn" id="explore-btn" type="button">Map</button>
+  <span class="progress" id="progress"></span>
+</header>
 
-  <section class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden>
-    <div class="sheet-bar" id="sheet-bar"></div>
-    <div class="sheet-inner">
-      <div class="sheet-top">
-        <p class="sheet-kicker" id="sheet-kicker"></p>
-        <button class="icon-btn sheet-close" id="sheet-close" type="button" aria-label="Back to the plan">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>
-        </button>
-      </div>
-      <h2 id="sheet-title"></h2>
-      <div class="sheet-body" id="sheet-body"></div>
-    </div>
-  </section>
+<div class="hud" id="hud" aria-hidden="true">
+  <p><b id="hud-name"></b><span id="hud-town"></span><span id="hud-km"></span></p>
+  <div id="hud-profile"></div>
+</div>
+
+<main id="story">
+  <noscript><p class="noscript">This page needs JavaScript to draw the map and tell the story.</p></noscript>
 </main>
+
+<dialog class="explore" id="explore" aria-label="The whole map">
+  <canvas></canvas>
+  <div class="tools">
+    <button class="close" type="button">Close</button>
+    <button class="zoom-in" type="button" aria-label="Zoom in">+</button>
+    <button class="zoom-out" type="button" aria-label="Zoom out">−</button>
+    <button class="zoom-all" type="button">All</button>
+  </div>
+  <div class="info" aria-live="polite"></div>
+</dialog>
 </body>
 </html>

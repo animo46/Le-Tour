@@ -217,6 +217,9 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; background: v
 
 .credits { padding: 40px 0 calc(40px + env(safe-area-inset-bottom)); font-size: 0.875rem; color: var(--muted); background: var(--bg); border-top: 2px solid var(--ink); }
 .credits p + p { margin-top: 10px; }
+.credits h2 { margin: 28px 0 4px; font-size: 1rem; }
+.count-me { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 8px; font-weight: 900; color: var(--text); cursor: pointer; }
+.count-me input { width: 26px; height: 26px; margin: 0; accent-color: var(--ink); }
 .noscript { padding: 100px 20px; background: var(--bg); }
 
 /* ---------- The whole map, full screen ---------- */

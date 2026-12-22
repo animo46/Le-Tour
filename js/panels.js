@@ -2,6 +2,7 @@
 
 import { el, link, prose, fill } from './dom.js';
 import { profile } from './profile.js';
+import { trackUse, isOptedOut, setOptedOut, browserSaysNo } from './telemetry.js';
 
 const button = (className, text, onClick) => {
   const b = el('button', className, text);
@@ -95,6 +96,7 @@ export const PANELS = {
       slider({ label: 'Riding speed', min: 12, max: 28, step: 1, value: now.speed, show: v => `${v} km/h` }, set('speed')),
       slider({ label: 'Stops', min: 0, max: 240, step: 15, value: now.stops, show: lasting }, set('stops')),
     );
+    controls.addEventListener('input', () => trackUse('arrival'));
     const result = el('div', 'result');
     result.append(el('p', 'kicker', part.where), big, verdict);
     inner.append(...prose(part), controls, result, towns);
@@ -127,7 +129,8 @@ export const PANELS = {
       fill(note, `${line.lengthNote || `${Math.round(line.km)} km`}, ${line.climbNote || `about ${(Math.round(line.up / 50) * 50 || line.up).toLocaleString('en-GB')} m of climbing`}.`);
       update();
     });
-    input.addEventListener('input', update);
+    input.addEventListener('input', () => { update(); trackUse('hills'); });
+    row.addEventListener('click', () => trackUse('hills'));
     inner.append(...prose(part), row, box, read, note);
     pick(0);
     return node;
@@ -145,6 +148,7 @@ export const PANELS = {
       bad.append(el('b', 'tag bad', 'Against'), ` ${o.bad}`);
       out.replaceChildren(el('p', 'lead', o.text), good, bad);
     });
+    row.addEventListener('click', () => trackUse('home'));
     inner.append(...prose(part), row, out);
     pick(0);
     return node;
@@ -182,6 +186,7 @@ export const PANELS = {
     }
     const url = `${location.origin}${location.pathname}?stage=${trip.stage}`;
     const share = button('btn btn-primary btn-block', 'Share this plan', async () => {
+      trackUse('share');
       try {
         if (navigator.share) await navigator.share({ title: document.title, text: part.share, url });
         else { await navigator.clipboard.writeText(url); share.textContent = 'Link copied'; }
@@ -195,10 +200,19 @@ export const PANELS = {
     return node;
   },
 
-  /** Where the facts and the map come from. */
+  /** Where the facts and the map come from, and what's counted. */
   credits(part) {
     const node = el('footer', 'credits'), inner = el('div', 'inner');
-    inner.append(...prose(part));
+    const box = el('input'), label = el('label', 'count-me');
+    box.type = 'checkbox';
+    box.checked = !browserSaysNo() && !isOptedOut();
+    box.disabled = browserSaysNo();
+    box.addEventListener('change', () => setOptedOut(!box.checked));
+    label.append(box, el('span', '', 'Count my visits'));
+    inner.append(...prose(part), el('h2', '', 'Privacy'),
+      el('p', '', 'This site counts visits: which stage you open, how far you read, which parts you try, whether you\'re on a phone, tablet or computer, and the country you\'re in. It doesn\'t know who you are. A random number kept in this browser tells a returning visitor from a new one. There are no cookies, your IP address isn\'t stored, and counts are deleted after 13 months.'),
+      label);
+    if (browserSaysNo()) inner.append(el('p', '', 'Your browser asks sites not to track you, so your visits aren\'t counted.'));
     node.append(inner);
     return node;
   },

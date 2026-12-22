@@ -6,6 +6,7 @@ import { el, fill, prose } from './dom.js';
 import { PANELS } from './panels.js';
 import { profile } from './profile.js';
 import { openExplore } from './explore.js';
+import { trackVisit, trackUse, watchChapters } from './telemetry.js';
 
 const $ = id => document.getElementById(id);
 const stage = new URLSearchParams(location.search).get('stage') === '2' ? 2 : 3;
@@ -20,13 +21,16 @@ for (const a of document.querySelectorAll('.switch a')) if (a.dataset.stage === 
 
 const story = $('story');
 const steps = [];
+const chapters = []; // where each part begins, to count how far people read
 let day = null;
 for (const part of TRIP.story) {
   if (part.type) {
     const node = PANELS[part.type](part, { trip: TRIP, explore });
     if (part.id) node.id = part.id;
     story.append(node);
-    if (part.type === 'day') day = part;
+    if (part.type === 'day') { day = part; chapters.push([part.name.toLowerCase(), node]); }
+    else if (['home', 'compare', 'plan'].includes(part.type)) chapters.push([part.type, node]);
+    else if (part.type === 'credits') chapters.push(['end', node]);
     continue;
   }
   const node = el('section', 'step');
@@ -45,7 +49,10 @@ for (const part of TRIP.story) {
 const map = new TripMap($('map'), TRIP, () => { dirty = true; });
 let dirty = true;
 
-function explore() { openExplore(TRIP, id => document.getElementById(id)?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })); }
+function explore() {
+  trackUse('map');
+  openExplore(TRIP, id => document.getElementById(id)?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }));
+}
 $('explore-btn').addEventListener('click', explore);
 
 // What's drawn carries on from step to step: { id: [from, to] }
@@ -192,3 +199,6 @@ frame();
 // A link to #plan, #campsite or any other id in the story opens there: the page is built after the browser looked for it
 if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
 document.documentElement.classList.add('ready');
+
+trackVisit(stage);
+watchChapters(chapters);
